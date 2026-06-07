@@ -5,7 +5,7 @@ Entry point for the Task Management System.
 
 Directory layout expected:
     project/
-    ├── main.py           ← this file
+    ├── main.py                ← this file
     └── task_manager/
         ├── __init__.py
         ├── task_utils.py
@@ -15,15 +15,18 @@ Run with:
     python main.py
 """
 
-# Import the public API exposed by the task_manager package
-from task_manager import (
+# Import functions directly from the task_manager package modules
+from task_manager.task_utils import (
     add_task,
     mark_task_as_complete,
     view_pending_tasks,
     calculate_progress,
     tasks,
 )
-# prompts
+
+# ---------------------------------------------------------------------------
+# Helper prompts
+# ---------------------------------------------------------------------------
 
 def _prompt_add_task() -> None:
     """Collect task details from the user and call add_task()."""
@@ -53,7 +56,9 @@ def _prompt_mark_complete() -> None:
     mark_task_as_complete(int(raw))
 
 
-# main menu loop
+# ---------------------------------------------------------------------------
+# Main menu loop
+# ---------------------------------------------------------------------------
 
 MENU = """
 ╔══════════════════════════════════╗
@@ -88,7 +93,7 @@ def main() -> None:
             calculate_progress()
 
         elif choice == "5":
-            print("\n  Goodbye! Stay productive. 👋\n")
+            print("\n  Goodbye! Stay productive.\n")
             break
 
         else:

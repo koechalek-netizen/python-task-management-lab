@@ -14,15 +14,12 @@ Task dictionary structure
     }
 """
 
-from datetime import datetime
-
-from .validation import validate_task_title, validate_task_description, validate_due_date
+from task_manager.validation import validate_task_title, validate_task_description, validate_due_date
 
 # ---------------------------------------------------------------------------
 # Shared in-memory task store
 # ---------------------------------------------------------------------------
 
-# Each element is a task dictionary as described in the module docstring.
 tasks: list[dict] = []
 
 
@@ -35,41 +32,30 @@ def add_task(title: str, description: str, due_date: str) -> bool:
     Validate inputs and, if all pass, append a new task to ``tasks``.
 
     Args:
-        title:       Short label for the task (3–100 characters).
-        description: Detailed description (5–500 characters).
-        due_date:    Due date in YYYY-MM-DD format; must not be in the past.
+        title:       Short label for the task (3-100 characters).
+        description: Detailed description (5-500 characters).
+        due_date:    Due date in YYYY-MM-DD format.
 
     Returns:
         True if the task was added successfully, False otherwise.
-
-    Side-effects:
-        Prints an error message for the first failing validation rule and
-        prints a success message when the task is added.
-
-    Example:
-        >>> add_task("Buy groceries", "Shop at Market Basket for food", "2099-06-26")
-        Task added successfully!
-        True
     """
-    # --- Validate each field; stop at the first error ---
-    for is_valid, error in [
-        validate_task_title(title),
-        validate_task_description(description),
-        validate_due_date(due_date),
-    ]:
-        if not is_valid:
-            print(f"  Error: {error}")
-            return False
+    try:
+        title       = validate_task_title(title)
+        description = validate_task_description(description)
+        due_date    = validate_due_date(due_date)
+    except ValueError as e:
+        print(f"  Error: {e}")
+        return False
 
     task = {
-        "title":       title.strip(),
-        "description": description.strip(),
-        "due_date":    due_date.strip(),
+        "title":       title,
+        "description": description,
+        "due_date":    due_date,
         "completed":   False,
     }
 
     tasks.append(task)
-    print("  Task added successfully!")
+    print("Task added successfully!")
     return True
 
 
@@ -82,14 +68,6 @@ def mark_task_as_complete(task_number: int) -> bool:
 
     Returns:
         True if the task was updated, False otherwise.
-
-    Side-effects:
-        Prints a confirmation or an appropriate error message.
-
-    Example:
-        >>> mark_task_as_complete(1)
-        Task 'Buy groceries' marked as complete!
-        True
     """
     if not tasks:
         print("  No tasks available to mark as complete.")
@@ -106,7 +84,7 @@ def mark_task_as_complete(task_number: int) -> bool:
         return False
 
     tasks[index]["completed"] = True
-    print(f"  Task '{tasks[index]['title']}' marked as complete!")
+    print("Task marked as complete!")
     return True
 
 
@@ -116,17 +94,6 @@ def view_pending_tasks() -> list[dict]:
 
     Returns:
         A list of pending task dictionaries (may be empty).
-
-    Side-effects:
-        Prints a formatted table of pending tasks, or a message when none
-        exist.
-
-    Example output::
-
-        --- Pending Tasks ---
-          [1] Buy groceries
-               Description : Shop at Market Basket for food
-               Due Date    : 2099-06-26
     """
     pending = [(i + 1, t) for i, t in enumerate(tasks) if not t["completed"]]
 
@@ -144,25 +111,16 @@ def view_pending_tasks() -> list[dict]:
     return [t for _, t in pending]
 
 
-def calculate_progress() -> float:
+def calculate_progress(tasks: list[dict] = tasks) -> float:
     """
     Calculate the percentage of completed tasks and display a progress bar.
+
+    Args:
+        tasks: List of task dictionaries. Defaults to the module-level tasks list.
 
     Returns:
         Progress as a float between 0.0 and 100.0.
         Returns 0.0 when there are no tasks.
-
-    Side-effects:
-        Prints a progress report including a visual bar to stdout.
-
-    Example output::
-
-        --- Progress Report ---
-          Total tasks  : 4
-          Completed    : 3
-          Pending      : 1
-          Progress     : 75.0%
-          [███████████████░░░░░] 75.0%
     """
     if not tasks:
         print("  No tasks yet — add some tasks to track your progress.")
